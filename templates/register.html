@@ -1,0 +1,80 @@
+{% extends "base.html" %}
+{% block title %}Create Account{% endblock %}
+{% block content %}
+<div class="auth-page" style="padding-top:80px;">
+    <!-- Left panel: atmospheric food image -->
+    <div class="auth-left" style="display:flex;">
+        <div class="auth-left-content">
+            <blockquote>"Cooking is love made visible."</blockquote>
+            <cite>— Anonymous Chef</cite>
+            <div style="margin-top:40px;">
+                <img src="{{ url_for('static', filename='images/food/meal1.jpg') }}"
+                     style="border-radius:8px;opacity:0.7;max-width:340px;"
+                     alt="Food">
+            </div>
+        </div>
+    </div>
+
+    <!-- Right panel: form -->
+    <div class="auth-right">
+        <h2>Create Account</h2>
+        <p class="subtitle">Join thousands of home chefs sharing their passion</p>
+
+        <form method="POST" action="{{ url_for('register') }}" onsubmit="return validateRegister()">
+
+            <div class="form-group">
+                <label class="form-label" for="username">Username</label>
+                <input type="text" class="form-control" id="username" name="username"
+                       placeholder="e.g. ChefMaria" required minlength="3" maxlength="80"
+                       value="{{ username or '' }}">
+            </div>
+
+            <div class="form-group">
+                <label class="form-label" for="email">Email Address</label>
+                <input type="email" class="form-control" id="email" name="email"
+                       placeholder="you@example.com" required
+                       value="{{ email or '' }}">
+            </div>
+
+            <div class="form-group">
+                <label class="form-label" for="password">Password</label>
+                <div style="position:relative;">
+                    <input type="password" class="form-control" id="password" name="password"
+                           placeholder="At least 6 characters" required minlength="6"
+                           style="padding-right:44px;">
+                    <button type="button" onclick="togglePassword('password', 'pwToggle1')"
+                            id="pwToggle1"
+                            style="position:absolute;right:12px;top:50%;transform:translateY(-50%);background:none;border:none;color:var(--text-muted);cursor:pointer;font-size:1rem;display:flex;">
+                        <i class="bi bi-eye"></i>
+                    </button>
+                </div>
+                <div class="strength-track mt-2">
+                    <div class="strength-fill" id="strengthFill"></div>
+                </div>
+                <small id="strengthText" style="font-size:0.72rem;margin-top:4px;display:block;"></small>
+            </div>
+
+            <div class="form-group">
+                <label class="form-label" for="confirm_password">Confirm Password</label>
+                <input type="password" class="form-control" id="confirm_password"
+                       name="confirm_password" placeholder="Repeat your password" required>
+            </div>
+
+            <div class="form-check" style="margin-bottom:28px;">
+                <input type="checkbox" class="form-check-input" id="terms" required>
+                <label class="form-check-label" for="terms">
+                    I agree to the <a href="#" style="color:var(--gold);">Terms of Service</a> and <a href="#" style="color:var(--gold);">Privacy Policy</a>
+                </label>
+            </div>
+
+            <button type="submit" class="btn-primary" style="width:100%;justify-content:center;">
+                <i class="bi bi-person-plus-fill"></i> Create My Account
+            </button>
+        </form>
+
+        <div class="auth-alt-link">
+            Already have an account? <a href="{{ url_for('login') }}">Log in →</a>
+        </div>
+    </div>
+</div>
+{% endblock %}

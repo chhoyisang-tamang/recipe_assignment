@@ -1,0 +1,99 @@
+{% extends "base.html" %}
+{% block title %}{{ chef.username }}'s Profile{% endblock %}
+{% block content %}
+<div class="profile-page">
+
+    <div class="profile-hero">
+        <div class="profile-hero-content">
+            <div class="container">
+                <div class="profile-avatar">{{ chef.username[0].upper() }}</div>
+                <h1>{{ chef.username }}</h1>
+                <p>Chef since {{ chef.created_at.strftime('%B %Y') }}</p>
+                {% if chef.bio %}
+                <p style="color:rgba(255,255,255,0.55);max-width:500px;margin:16px auto 0;font-size:0.95rem;line-height:1.8;">
+                    {{ chef.bio }}
+                </p>
+                {% endif %}
+                <div style="display:flex;justify-content:center;gap:40px;margin-top:32px;">
+                    {% for val, lbl in [(recipes|length,'Recipes'),(skills|length,'Skills'),(technologies|length,'Equipment')] %}
+                    <div style="text-align:center;">
+                        <div style="font-family:'Bree Serif',serif;font-size:2rem;color:var(--gold);">{{ val }}</div>
+                        <div style="font-size:0.7rem;color:rgba(255,255,255,0.35);text-transform:uppercase;letter-spacing:1.5px;">{{ lbl }}</div>
+                    </div>
+                    {% endfor %}
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="section-dark section-pad">
+        <div class="container">
+
+            <!-- Recipes -->
+            {% if recipes %}
+            <div class="section-header fade-up" style="text-align:left;margin-bottom:40px;">
+                <span class="overline">✦ Culinary Creations</span>
+                <h2 style="text-align:left;">{{ chef.username }}'s <span>Recipes</span></h2>
+            </div>
+            {% set emojis = {'Breakfast':'🥞','Lunch':'🥗','Dinner':'🍝','Desserts':'🍰','Snacks':'🍿','Beverages':'☕','Soups':'🍲','Salads':'🥗','Appetizers':'🥙','Other':'🍽️'} %}
+            <div class="recipe-grid mb-5">
+                {% for recipe in recipes %}
+                <div class="recipe-card fade-up">
+                    <div class="recipe-card-img">
+                        {% if recipe.image_url %}<img src="{{ recipe.image_url }}" alt="{{ recipe.title }}" loading="lazy" onerror="this.style.display='none'">{% endif %}
+                        <span style="position:absolute;">{{ emojis.get(recipe.category,'🍽️') }}</span>
+                        <div class="recipe-card-category">{{ recipe.category }}</div>
+                        <div class="recipe-card-difficulty diff-{{ recipe.difficulty }}">{{ recipe.difficulty }}</div>
+                    </div>
+                    <div class="recipe-card-body">
+                        <h3 class="recipe-card-title">{{ recipe.title }}</h3>
+                        <p class="recipe-card-desc">{{ recipe.description }}</p>
+                        <div class="recipe-meta-row">
+                            <span class="recipe-meta-item"><i class="bi bi-clock"></i> {{ recipe.prep_time + recipe.cook_time }} min</span>
+                            <span class="recipe-meta-item"><i class="bi bi-people-fill"></i> {{ recipe.servings }}</span>
+                        </div>
+                        <div class="recipe-card-footer">
+                            <span></span>
+                            <a href="{{ url_for('view_recipe', rid=recipe.id) }}" class="btn-view-recipe">View →</a>
+                        </div>
+                    </div>
+                </div>
+                {% endfor %}
+            </div>
+            {% endif %}
+
+            <!-- Skills & Equipment -->
+            <div class="row g-5">
+                <div class="col-md-6">
+                    <h3 style="color:var(--text);margin-bottom:20px;font-size:1.4rem;">🎓 Cooking Skills</h3>
+                    {% if skills %}
+                    <div>
+                        {% for skill in skills %}
+                        <div class="skill-tag">
+                            {{ skill.name }}
+                            <span class="pill pill-{{ skill.level.lower() }}">{{ skill.level }}</span>
+                        </div>
+                        {% endfor %}
+                    </div>
+                    {% else %}
+                    <p style="color:var(--text-muted);font-size:0.88rem;">No skills listed yet.</p>
+                    {% endif %}
+                </div>
+                <div class="col-md-6">
+                    <h3 style="color:var(--text);margin-bottom:20px;font-size:1.4rem;">🔧 Kitchen Equipment</h3>
+                    {% if technologies %}
+                    <div>
+                        {% for tech in technologies %}
+                        <div class="tech-tag">{{ tech.icon }} {{ tech.name }}</div>
+                        {% endfor %}
+                    </div>
+                    {% else %}
+                    <p style="color:var(--text-muted);font-size:0.88rem;">No equipment listed yet.</p>
+                    {% endif %}
+                </div>
+            </div>
+
+        </div>
+    </div>
+</div>
+{% endblock %}

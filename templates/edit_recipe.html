@@ -1,0 +1,94 @@
+{% extends "base.html" %}
+{% block title %}Edit — {{ recipe.title }}{% endblock %}
+{% block content %}
+<div style="background:var(--page-bg);min-height:100vh;padding-top:100px;padding-bottom:60px;">
+    <div class="container" style="max-width:860px;">
+        <div class="breadcrumb">
+            <a href="{{ url_for('dashboard') }}">Dashboard</a><span>›</span>
+            <a href="{{ url_for('view_recipe', rid=recipe.id) }}">{{ recipe.title[:30] }}…</a><span>›</span>
+            <span class="current">Edit</span>
+        </div>
+        <h1 style="color:var(--text);font-size:2.2rem;margin-bottom:36px;">Edit Recipe</h1>
+
+        <form method="POST" action="{{ url_for('edit_recipe', rid=recipe.id) }}" onsubmit="return validateRecipe()">
+            <div class="dash-card mb-4">
+                <div class="dash-card-header"><h3><i class="bi bi-card-text text-gold"></i> Basic Info</h3></div>
+                <div class="dash-card-body">
+                    <div class="form-group">
+                        <label class="form-label">Title *</label>
+                        <input type="text" class="form-control" id="title" name="title" value="{{ recipe.title }}" required>
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label">Description *</label>
+                        <textarea class="form-control form-textarea" id="description" name="description" rows="3" required maxlength="500">{{ recipe.description }}</textarea>
+                        <small id="descCounter" style="color:var(--text-muted);font-size:0.72rem;margin-top:4px;display:block;"></small>
+                    </div>
+                    <div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:16px;">
+                        <div class="form-group" style="margin:0;">
+                            <label class="form-label">Category</label>
+                            <select class="form-select form-control" name="category">
+                                {% for cat in categories %}
+                                <option value="{{ cat }}" {% if cat==recipe.category %}selected{% endif %}>{{ cat }}</option>
+                                {% endfor %}
+                            </select>
+                        </div>
+                        <div class="form-group" style="margin:0;">
+                            <label class="form-label">Difficulty</label>
+                            <select class="form-select form-control" name="difficulty">
+                                {% for d in difficulties %}
+                                <option value="{{ d }}" {% if d==recipe.difficulty %}selected{% endif %}>{{ d }}</option>
+                                {% endfor %}
+                            </select>
+                        </div>
+                        <div class="form-group" style="margin:0;">
+                            <label class="form-label">Servings</label>
+                            <input type="number" class="form-control" name="servings" value="{{ recipe.servings }}" min="1">
+                        </div>
+                        <div class="form-group" style="margin:0;">
+                            <label class="form-label">Prep (min)</label>
+                            <input type="number" class="form-control" name="prep_time" value="{{ recipe.prep_time }}" min="0">
+                        </div>
+                        <div class="form-group" style="margin:0;">
+                            <label class="form-label">Cook (min)</label>
+                            <input type="number" class="form-control" name="cook_time" value="{{ recipe.cook_time }}" min="0">
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div class="dash-card mb-4">
+                <div class="dash-card-header"><h3><i class="bi bi-list-ul text-gold"></i> Ingredients</h3></div>
+                <div class="dash-card-body">
+                    <textarea class="form-control form-textarea" id="ingredients" name="ingredients" rows="10" required>{{ recipe.ingredients }}</textarea>
+                </div>
+            </div>
+            <div class="dash-card mb-4">
+                <div class="dash-card-header"><h3><i class="bi bi-list-ol text-gold"></i> Instructions</h3></div>
+                <div class="dash-card-body">
+                    <textarea class="form-control form-textarea" id="instructions" name="instructions" rows="14" required>{{ recipe.instructions }}</textarea>
+                </div>
+            </div>
+            <div class="dash-card mb-4">
+                <div class="dash-card-header"><h3><i class="bi bi-image text-gold"></i> Photo & Visibility</h3></div>
+                <div class="dash-card-body">
+                    <div class="form-group">
+                        <label class="form-label">Photo URL</label>
+                        <input type="url" class="form-control" id="image_url" name="image_url" value="{{ recipe.image_url }}">
+                        <img id="imagePreview" alt="Preview">
+                    </div>
+                    <div class="toggle-switch">
+                        <label class="toggle-input">
+                            <input type="checkbox" name="is_public" id="is_public" {% if recipe.is_public %}checked{% endif %}>
+                            <span class="toggle-slider"></span>
+                        </label>
+                        <span class="toggle-label">Make this recipe <strong>public</strong></span>
+                    </div>
+                </div>
+            </div>
+            <div class="d-flex gap-3">
+                <button type="submit" class="btn-primary"><i class="bi bi-check-circle-fill"></i> Save Changes</button>
+                <a href="{{ url_for('view_recipe', rid=recipe.id) }}" class="btn-outline">Cancel</a>
+            </div>
+        </form>
+    </div>
+</div>
+{% endblock %}

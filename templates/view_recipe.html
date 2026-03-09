@@ -1,0 +1,136 @@
+{% extends "base.html" %}
+{% block title %}{{ recipe.title }}{% endblock %}
+{% block content %}
+<div class="recipe-detail-page">
+
+    <!-- Hero -->
+    <div class="recipe-hero">
+        <div class="recipe-hero-bg" style="background-image:url('{{ recipe.image_url if recipe.image_url else url_for('static',filename='images/bg/bg6.jpg') }}');"></div>
+        <div class="recipe-hero-overlay"></div>
+        <div class="recipe-hero-content">
+            <div class="container">
+                <div class="breadcrumb">
+                    <a href="{{ url_for('home') }}">Home</a><span>›</span>
+                    <a href="{{ url_for('explore') }}">Explore</a><span>›</span>
+                    <span class="current">{{ recipe.category }}</span>
+                </div>
+                <div style="display:flex;gap:10px;margin-bottom:20px;flex-wrap:wrap;">
+                    <span style="background:var(--crimson);color:white;font-size:0.68rem;font-weight:700;letter-spacing:1.5px;text-transform:uppercase;padding:4px 14px;border-radius:2px;">{{ recipe.category }}</span>
+                    <span class="diff-{{ recipe.difficulty }}" style="font-size:0.68rem;font-weight:700;letter-spacing:1px;text-transform:uppercase;padding:4px 12px;border-radius:2px;">{{ recipe.difficulty }}</span>
+                </div>
+                <h1>{{ recipe.title }}</h1>
+                <p style="color:rgba(255,255,255,0.6);max-width:600px;font-size:1rem;line-height:1.8;margin:16px 0 24px;">
+                    {{ recipe.description }}
+                </p>
+                <div style="display:flex;align-items:center;gap:20px;flex-wrap:wrap;">
+                    <a href="{{ url_for('public_profile', uid=recipe.author.id) }}" style="display:flex;align-items:center;gap:10px;text-decoration:none;">
+                        <span style="width:36px;height:36px;background:var(--crimson);border-radius:50%;display:flex;align-items:center;justify-content:center;font-weight:700;color:white;font-size:0.85rem;">{{ recipe.author.username[0].upper() }}</span>
+                        <span style="color:rgba(255,255,255,0.7);font-size:0.88rem;">By <strong style="color:var(--gold);">{{ recipe.author.username }}</strong></span>
+                    </a>
+                    <span style="color:rgba(255,255,255,0.3);font-size:0.82rem;">{{ recipe.created_at.strftime('%B %d, %Y') }}</span>
+                </div>
+
+                {% if current_user and current_user.id == recipe.user_id %}
+                <div style="margin-top:24px;display:flex;gap:10px;">
+                    <a href="{{ url_for('edit_recipe', rid=recipe.id) }}" class="btn-gold btn-sm">
+                        <i class="bi bi-pencil-fill"></i> Edit
+                    </a>
+                    <form id="del-r" action="{{ url_for('delete_recipe', rid=recipe.id) }}" method="POST" style="display:inline;">
+                        <button type="button" class="btn-outline btn-sm" onclick="confirmDelete('del-r','{{ recipe.title }}')"
+                                style="border-color:rgba(231,76,60,0.4);color:#e74c3c;">
+                            <i class="bi bi-trash3-fill"></i> Delete
+                        </button>
+                    </form>
+                </div>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+
+    <!-- Body -->
+    <div class="recipe-body">
+        <div class="container py-5">
+            <div class="row g-5">
+
+                <!-- Sidebar -->
+                <div class="col-lg-4">
+                    <div class="recipe-sidebar">
+                        <!-- Time & Servings -->
+                        <div class="recipe-info-card">
+                            <h4><i class="bi bi-clock me-2"></i>Recipe Details</h4>
+                            <div class="info-grid">
+                                <div class="info-item">
+                                    <span class="info-icon">⏱️</span>
+                                    <div class="info-value">{{ recipe.prep_time }}m</div>
+                                    <div class="info-label">Prep</div>
+                                </div>
+                                <div class="info-item">
+                                    <span class="info-icon">🔥</span>
+                                    <div class="info-value">{{ recipe.cook_time }}m</div>
+                                    <div class="info-label">Cook</div>
+                                </div>
+                                <div class="info-item">
+                                    <span class="info-icon">⏰</span>
+                                    <div class="info-value">{{ recipe.prep_time + recipe.cook_time }}m</div>
+                                    <div class="info-label">Total</div>
+                                </div>
+                                <div class="info-item">
+                                    <span class="info-icon">👥</span>
+                                    <div class="info-value">{{ recipe.servings }}</div>
+                                    <div class="info-label">Servings</div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Ingredients -->
+                        <div class="recipe-info-card">
+                            <h4><i class="bi bi-list-ul me-2"></i>Ingredients</h4>
+                            <ul class="ingredients-list">
+                                {% for ing in ingredients %}
+                                <li>{{ ing }}</li>
+                                {% endfor %}
+                            </ul>
+                        </div>
+
+                        <!-- Chef card -->
+                        <div class="recipe-info-card">
+                            <h4><i class="bi bi-person-circle me-2"></i>The Chef</h4>
+                            <div style="display:flex;align-items:center;gap:12px;margin-bottom:12px;">
+                                <div style="width:48px;height:48px;background:var(--crimson);border-radius:50%;display:flex;align-items:center;justify-content:center;font-family:'Bree Serif',serif;font-size:1.2rem;color:white;flex-shrink:0;">
+                                    {{ recipe.author.username[0].upper() }}
+                                </div>
+                                <div>
+                                    <div style="color:var(--text);font-weight:700;">{{ recipe.author.username }}</div>
+                                    <div style="color:var(--text-muted);font-size:0.78rem;">Chef since {{ recipe.author.created_at.strftime('%Y') }}</div>
+                                </div>
+                            </div>
+                            {% if recipe.author.bio %}
+                            <p style="color:var(--text-sub);font-size:0.82rem;line-height:1.6;margin-bottom:14px;">{{ recipe.author.bio }}</p>
+                            {% endif %}
+                            <a href="{{ url_for('public_profile', uid=recipe.author.id) }}" class="btn-outline btn-sm" style="width:100%;justify-content:center;">
+                                View All Recipes →
+                            </a>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Instructions -->
+                <div class="col-lg-8">
+                    <h2 style="color:var(--text);margin-bottom:30px;font-size:1.8rem;">
+                        <span style="color:var(--crimson);">Step-by-Step</span> Instructions
+                    </h2>
+                    {% for step in steps %}
+                    {% if step.strip() %}
+                    <div class="instruction-step">
+                        <div class="step-num-circle">{{ loop.index }}</div>
+                        <div class="step-text">{{ step.strip() }}</div>
+                    </div>
+                    {% endif %}
+                    {% endfor %}
+                </div>
+
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

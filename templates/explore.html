@@ -1,0 +1,101 @@
+{% extends "base.html" %}
+{% block title %}Explore Recipes{% endblock %}
+{% block content %}
+<div class="explore-page">
+
+    <!-- Header -->
+    <div class="explore-header">
+        <div class="container">
+            <div class="row align-items-end g-4 pb-5">
+                <div class="col-md-7">
+                    <span style="font-size:0.72rem;font-weight:700;letter-spacing:3px;text-transform:uppercase;color:var(--gold);display:block;margin-bottom:10px;">✦ Recipe Library</span>
+                    <h1 style="color:var(--text);font-size:clamp(2rem,5vw,3.5rem);">
+                        Explore <span style="color:var(--crimson);">Recipes</span>
+                    </h1>
+                    <p style="color:var(--text-muted);margin-top:12px;">{{ recipes|length }} recipes from home chefs around the world</p>
+                </div>
+                <div class="col-md-5">
+                    <input type="text" id="liveSearch" placeholder="🔍  Quick search..."
+                           style="width:100%;background:var(--page-bg);border:1.5px solid var(--border);border-radius:4px;padding:14px 18px;color:var(--text);font-size:0.9rem;outline:none;"
+                           value="{{ q }}">
+                </div>
+            </div>
+
+            <!-- Filter bar -->
+            <form method="GET" action="{{ url_for('explore') }}">
+                <div style="display:flex;gap:10px;flex-wrap:wrap;padding:16px 0;border-top:1px solid var(--border);">
+                    <select name="category" class="form-select form-control" style="width:auto;flex-shrink:0;" onchange="this.form.submit()">
+                        <option value="">All Categories</option>
+                        {% for c in categories %}
+                        <option value="{{ c }}" {% if c==cat %}selected{% endif %}>{{ c }}</option>
+                        {% endfor %}
+                    </select>
+                    <select name="difficulty" class="form-select form-control" style="width:auto;flex-shrink:0;" onchange="this.form.submit()">
+                        <option value="">Any Difficulty</option>
+                        <option value="Easy"   {% if diff=='Easy'   %}selected{% endif %}>Easy</option>
+                        <option value="Medium" {% if diff=='Medium' %}selected{% endif %}>Medium</option>
+                        <option value="Hard"   {% if diff=='Hard'   %}selected{% endif %}>Hard</option>
+                    </select>
+                    <select name="sort" class="form-select form-control" style="width:auto;flex-shrink:0;" onchange="this.form.submit()">
+                        <option value="newest"   {% if sort=='newest'   %}selected{% endif %}>Newest First</option>
+                        <option value="oldest"   {% if sort=='oldest'   %}selected{% endif %}>Oldest First</option>
+                        <option value="quickest" {% if sort=='quickest' %}selected{% endif %}>Quickest First</option>
+                    </select>
+                    {% if cat or diff or q %}
+                    <a href="{{ url_for('explore') }}" class="btn-outline btn-sm" style="align-self:center;">
+                        <i class="bi bi-x-circle"></i> Clear
+                    </a>
+                    {% endif %}
+                    <input type="hidden" name="q" value="{{ q }}">
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Grid -->
+    <div class="section-cream section-pad-sm">
+        <div class="container">
+            {% if recipes %}
+            {% set emojis = {'Breakfast':'🥞','Lunch':'🥗','Dinner':'🍝','Desserts':'🍰','Snacks':'🍿','Beverages':'☕','Soups':'🍲','Salads':'🥗','Appetizers':'🥙','Other':'🍽️'} %}
+            <div class="recipe-grid">
+                {% for recipe in recipes %}
+                <div class="recipe-card recipe-card-wrapper fade-up" style="animation-delay:{{ loop.index0 % 6 * 0.07 }}s">
+                    <div class="recipe-card-img">
+                        {% if recipe.image_url %}
+                        <img src="{{ recipe.image_url }}" alt="{{ recipe.title }}" loading="lazy"
+                             onerror="this.style.display='none'">
+                        {% endif %}
+                        <span style="position:absolute;">{{ emojis.get(recipe.category,'🍽️') }}</span>
+                        <div class="recipe-card-category">{{ recipe.category }}</div>
+                        <div class="recipe-card-difficulty diff-{{ recipe.difficulty }}">{{ recipe.difficulty }}</div>
+                    </div>
+                    <div class="recipe-card-body">
+                        <h3 class="recipe-card-title">{{ recipe.title }}</h3>
+                        <p class="recipe-card-desc">{{ recipe.description }}</p>
+                        <div class="recipe-meta-row">
+                            <span class="recipe-meta-item"><i class="bi bi-clock"></i> {{ recipe.prep_time + recipe.cook_time }} min</span>
+                            <span class="recipe-meta-item"><i class="bi bi-people-fill"></i> {{ recipe.servings }}</span>
+                        </div>
+                        <div class="recipe-card-footer">
+                            <a href="{{ url_for('public_profile', uid=recipe.author.id) }}" class="chef-mini">
+                                <span class="chef-mini-avatar">{{ recipe.author.username[0].upper() }}</span>
+                                {{ recipe.author.username }}
+                            </a>
+                            <a href="{{ url_for('view_recipe', rid=recipe.id) }}" class="btn-view-recipe">View →</a>
+                        </div>
+                    </div>
+                </div>
+                {% endfor %}
+            </div>
+            {% else %}
+            <div class="empty-state py-5">
+                <span class="empty-icon" style="font-size:4rem;">🔍</span>
+                <h4>No recipes found</h4>
+                <p style="color:var(--text-muted);margin-top:8px;">Try different filters or search terms</p>
+                <a href="{{ url_for('explore') }}" class="btn-outline mt-4 btn-sm" style="display:inline-flex;">Clear Filters</a>
+            </div>
+            {% endif %}
+        </div>
+    </div>
+</div>
+{% endblock %}

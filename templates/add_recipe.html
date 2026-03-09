@@ -1,0 +1,123 @@
+{% extends "base.html" %}
+{% block title %}Add Recipe{% endblock %}
+{% block content %}
+<div style="background:var(--page-bg);min-height:100vh;padding-top:100px;padding-bottom:60px;">
+    <div class="container" style="max-width:860px;">
+
+        <div class="breadcrumb">
+            <a href="{{ url_for('dashboard') }}">Dashboard</a>
+            <span>›</span>
+            <span class="current">Add Recipe</span>
+        </div>
+
+        <h1 style="color:var(--text);font-size:2.2rem;margin-bottom:6px;">Share a New Recipe</h1>
+        <p style="color:var(--text-muted);margin-bottom:36px;">Fill in the details below and share your culinary creation with the world.</p>
+
+        <form method="POST" action="{{ url_for('add_recipe') }}" onsubmit="return validateRecipe()">
+
+            <!-- Basic Info -->
+            <div class="dash-card mb-4">
+                <div class="dash-card-header"><h3><i class="bi bi-card-text text-gold"></i> Basic Info</h3></div>
+                <div class="dash-card-body">
+                    <div class="form-group">
+                        <label class="form-label">Recipe Title *</label>
+                        <input type="text" class="form-control" id="title" name="title"
+                               placeholder="Give your recipe a memorable name..." required maxlength="200">
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label">Description * <span style="color:var(--text-muted);font-size:0.7rem;text-transform:lowercase;letter-spacing:0;">(make it appetising!)</span></label>
+                        <textarea class="form-control form-textarea" id="description" name="description"
+                                  rows="3" required maxlength="500"
+                                  placeholder="A short description that makes readers want to cook this..."></textarea>
+                        <small id="descCounter" style="color:var(--text-muted);font-size:0.72rem;margin-top:4px;display:block;"></small>
+                    </div>
+                    <div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:16px;">
+                        <div class="form-group" style="margin:0;">
+                            <label class="form-label">Category</label>
+                            <select class="form-select form-control" name="category">
+                                {% for cat in categories %}
+                                <option value="{{ cat }}">{{ cat }}</option>
+                                {% endfor %}
+                            </select>
+                        </div>
+                        <div class="form-group" style="margin:0;">
+                            <label class="form-label">Difficulty</label>
+                            <select class="form-select form-control" name="difficulty">
+                                {% for d in difficulties %}
+                                <option value="{{ d }}">{{ d }}</option>
+                                {% endfor %}
+                            </select>
+                        </div>
+                        <div class="form-group" style="margin:0;">
+                            <label class="form-label">Servings</label>
+                            <input type="number" class="form-control" name="servings" value="4" min="1" max="100">
+                        </div>
+                        <div class="form-group" style="margin:0;">
+                            <label class="form-label">Prep (min)</label>
+                            <input type="number" class="form-control" name="prep_time" value="0" min="0">
+                        </div>
+                        <div class="form-group" style="margin:0;">
+                            <label class="form-label">Cook (min)</label>
+                            <input type="number" class="form-control" name="cook_time" value="0" min="0">
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Ingredients -->
+            <div class="dash-card mb-4">
+                <div class="dash-card-header"><h3><i class="bi bi-list-ul text-gold"></i> Ingredients</h3></div>
+                <div class="dash-card-body">
+                    <div class="form-group" style="margin:0;">
+                        <label class="form-label">Ingredients * — <span style="font-size:0.72rem;text-transform:lowercase;letter-spacing:0;">one per line</span></label>
+                        <textarea class="form-control form-textarea" id="ingredients" name="ingredients"
+                                  rows="10" required
+                                  placeholder="2 cups all-purpose flour&#10;1 tsp salt&#10;3 large eggs&#10;200g cherry tomatoes, halved&#10;..."></textarea>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Instructions -->
+            <div class="dash-card mb-4">
+                <div class="dash-card-header"><h3><i class="bi bi-list-ol text-gold"></i> Instructions</h3></div>
+                <div class="dash-card-body">
+                    <div class="form-group" style="margin:0;">
+                        <label class="form-label">Step-by-step Instructions * — <span style="font-size:0.72rem;text-transform:lowercase;letter-spacing:0;">separate steps with a blank line</span></label>
+                        <textarea class="form-control form-textarea" id="instructions" name="instructions"
+                                  rows="14" required
+                                  placeholder="Preheat your oven to 180°C (350°F). Line a baking tray with parchment paper.&#10;&#10;Mix the dry ingredients together in a large bowl until well combined.&#10;&#10;Add the wet ingredients and stir gently until just combined — don't overmix.&#10;&#10;..."></textarea>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Photo & Visibility -->
+            <div class="dash-card mb-4">
+                <div class="dash-card-header"><h3><i class="bi bi-image text-gold"></i> Photo & Visibility</h3></div>
+                <div class="dash-card-body">
+                    <div class="form-group">
+                        <label class="form-label">Photo URL <span style="font-weight:400;text-transform:lowercase;letter-spacing:0;font-size:0.72rem;">(optional — paste a direct image link)</span></label>
+                        <input type="url" class="form-control" id="image_url" name="image_url"
+                               placeholder="https://images.unsplash.com/photo-xxxxx">
+                        <img id="imagePreview" alt="Preview">
+                    </div>
+                    <div class="toggle-switch">
+                        <label class="toggle-input">
+                            <input type="checkbox" name="is_public" id="is_public" checked>
+                            <span class="toggle-slider"></span>
+                        </label>
+                        <span class="toggle-label">Make this recipe <strong>public</strong> (visible to everyone)</span>
+                    </div>
+                </div>
+            </div>
+
+            <div class="d-flex gap-3">
+                <button type="submit" class="btn-primary">
+                    <i class="bi bi-check-circle-fill"></i> Publish Recipe
+                </button>
+                <a href="{{ url_for('dashboard') }}" class="btn-outline">Cancel</a>
+            </div>
+
+        </form>
+    </div>
+</div>
+{% endblock %}

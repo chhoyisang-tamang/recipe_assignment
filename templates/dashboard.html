@@ -1,0 +1,381 @@
+{% extends "base.html" %}
+{% block title %}Dashboard{% endblock %}
+{% block extra_css %}
+<style>
+/* dashboard uses light theme */
+</style>
+{% endblock %}
+{% block content %}
+<div class="dashboard-page">
+
+    <!-- Dashboard Header -->
+    <div class="dashboard-header">
+        <div class="container">
+            <div class="d-flex align-items-center justify-content-between flex-wrap gap-3">
+                <div class="d-flex align-items-center gap-3">
+                    <div style="width:52px;height:52px;background:var(--crimson);border-radius:50%;display:flex;align-items:center;justify-content:center;font-family:'Bree Serif',serif;font-size:1.4rem;color:white;flex-shrink:0;">
+                        {{ user.username[0].upper() }}
+                    </div>
+                    <div>
+                        <h1>{{ user.username }}'s Kitchen</h1>
+                        <p><i class="bi bi-envelope me-1"></i>{{ user.email }}</p>
+                    </div>
+                </div>
+                <div class="d-flex gap-2 flex-wrap">
+                    <a href="{{ url_for('add_recipe') }}" class="btn-primary btn-sm">
+                        <i class="bi bi-plus-lg"></i> New Recipe
+                    </a>
+                    <a href="{{ url_for('public_profile', uid=user.id) }}" class="btn-outline btn-sm">
+                        <i class="bi bi-person-circle"></i> View Profile
+                    </a>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="dashboard-layout">
+
+        <!-- ── Sidebar ── -->
+        <aside class="dashboard-sidebar">
+            <span class="sidebar-section-label">Overview</span>
+            <a href="{{ url_for('dashboard') }}" class="sidebar-link active">
+                <i class="bi bi-grid-1x2-fill"></i> Dashboard
+            </a>
+            <a href="{{ url_for('public_profile', uid=user.id) }}" class="sidebar-link">
+                <i class="bi bi-person-circle"></i> Public Profile
+            </a>
+
+            <span class="sidebar-section-label">Content</span>
+            <a href="{{ url_for('add_recipe') }}" class="sidebar-link">
+                <i class="bi bi-plus-circle-fill"></i> Add Recipe
+            </a>
+            <a href="#my-recipes" class="sidebar-link" onclick="scrollTo('#my-recipes')">
+                <i class="bi bi-journal-richtext"></i> My Recipes
+                <span style="margin-left:auto;background:var(--crimson);color:white;font-size:0.65rem;font-weight:700;padding:2px 6px;border-radius:10px;">{{ recipes|length }}</span>
+            </a>
+            <a href="#my-skills" class="sidebar-link">
+                <i class="bi bi-mortarboard-fill"></i> Skills
+                <span style="margin-left:auto;background:rgba(39,174,96,0.2);color:#27ae60;font-size:0.65rem;font-weight:700;padding:2px 6px;border-radius:10px;">{{ skills|length }}</span>
+            </a>
+            <a href="#my-equipment" class="sidebar-link">
+                <i class="bi bi-tools"></i> Equipment
+                <span style="margin-left:auto;background:rgba(212,168,75,0.15);color:var(--gold);font-size:0.65rem;font-weight:700;padding:2px 6px;border-radius:10px;">{{ technologies|length }}</span>
+            </a>
+
+            <span class="sidebar-section-label">Settings</span>
+            <a href="{{ url_for('update_profile') }}" class="sidebar-link">
+                <i class="bi bi-gear-fill"></i> Edit Profile
+            </a>
+            <a href="{{ url_for('logout') }}" class="sidebar-link" style="color:#e74c3c;">
+                <i class="bi bi-box-arrow-right"></i> Logout
+            </a>
+        </aside>
+
+        <!-- ── Main Content ── -->
+        <div class="dashboard-content">
+
+            <!-- Stats -->
+            <div class="stats-grid">
+                <div class="stat-card">
+                    <span class="stat-card-icon">🍝</span>
+                    <span class="stat-card-num">{{ recipes|length }}</span>
+                    <span class="stat-card-label">Recipes</span>
+                </div>
+                <div class="stat-card">
+                    <span class="stat-card-icon">🌍</span>
+                    <span class="stat-card-num">{{ recipes|selectattr('is_public','equalto',True)|list|length }}</span>
+                    <span class="stat-card-label">Public</span>
+                </div>
+                <div class="stat-card">
+                    <span class="stat-card-icon">🎓</span>
+                    <span class="stat-card-num">{{ skills|length }}</span>
+                    <span class="stat-card-label">Skills</span>
+                </div>
+            </div>
+
+            <!-- ── Recipes ── -->
+            <div class="dash-card" id="my-recipes">
+                <div class="dash-card-header">
+                    <h3><i class="bi bi-journal-richtext text-gold"></i> My Recipes</h3>
+                    <a href="{{ url_for('add_recipe') }}" class="btn-gold btn-sm">
+                        <i class="bi bi-plus-lg"></i> Add New
+                    </a>
+                </div>
+                <div class="dash-card-body">
+                    {% set emojis = {'Breakfast':'🥞','Lunch':'🥗','Dinner':'🍝','Desserts':'🍰','Snacks':'🍿','Beverages':'☕','Soups':'🍲','Salads':'🥗','Appetizers':'🥙','Other':'🍽️'} %}
+
+                    {% if recipes %}
+                    {% for recipe in recipes %}
+                    <div class="recipe-list-item">
+                        <div class="recipe-list-thumb">
+                            {% if recipe.image_url %}
+                            <img src="{{ recipe.image_url }}" alt="{{ recipe.title }}"
+                                 onerror="this.style.display='none'">
+                            {% endif %}
+                            {{ emojis.get(recipe.category,'🍽️') }}
+                        </div>
+                        <div class="recipe-list-info">
+                            <div class="recipe-list-title">{{ recipe.title }}</div>
+                            <div class="recipe-list-meta">
+                                <span class="diff-{{ recipe.difficulty }}" style="font-size:0.68rem;padding:2px 7px;border-radius:3px;font-weight:700;margin-right:6px;">{{ recipe.difficulty }}</span>
+                                {{ recipe.category }} · {{ recipe.prep_time + recipe.cook_time }} min
+                                {% if not recipe.is_public %}<span style="color:var(--text-muted);margin-left:6px;font-size:0.75rem;">🔒 Private</span>{% endif %}
+                            </div>
+                        </div>
+                        <div class="item-actions">
+                            <a href="{{ url_for('view_recipe', rid=recipe.id) }}" class="btn-icon view" data-tooltip="View">
+                                <i class="bi bi-eye"></i>
+                            </a>
+                            <a href="{{ url_for('edit_recipe', rid=recipe.id) }}" class="btn-icon edit" data-tooltip="Edit">
+                                <i class="bi bi-pencil-fill"></i>
+                            </a>
+                            <form id="dr-{{ recipe.id }}" action="{{ url_for('delete_recipe', rid=recipe.id) }}" method="POST" style="display:inline;">
+                                <button type="button" class="btn-icon delete" onclick="confirmDelete('dr-{{ recipe.id }}','{{ recipe.title }}')">
+                                    <i class="bi bi-trash3-fill"></i>
+                                </button>
+                            </form>
+                        </div>
+                    </div>
+                    {% endfor %}
+                    {% else %}
+                    <div class="empty-state">
+                        <span class="empty-icon">🍽️</span>
+                        <h4>No recipes yet</h4>
+                        <a href="{{ url_for('add_recipe') }}" class="btn-primary mt-4 btn-sm">Add Your First Recipe</a>
+                    </div>
+                    {% endif %}
+                </div>
+            </div>
+
+            <!-- ── Skills ── -->
+            <div class="dash-card" id="my-skills">
+                <div class="dash-card-header">
+                    <h3><i class="bi bi-mortarboard-fill" style="color:var(--gold);"></i> Cooking Skills</h3>
+                    <button onclick="openModal('addSkillModal')" class="btn-gold btn-sm">
+                        <i class="bi bi-plus-lg"></i> Add Skill
+                    </button>
+                </div>
+                <div class="dash-card-body">
+                    {% if skills %}
+                    {% for skill in skills %}
+                    <div class="recipe-list-item">
+                        <div style="flex:1;">
+                            <div class="recipe-list-title">{{ skill.name }}</div>
+                            <div class="recipe-list-meta">
+                                <span class="pill pill-{{ skill.level.lower() }}">{{ skill.level }}</span>
+                                {% if skill.description %}<span style="margin-left:8px;font-size:0.78rem;color:var(--text-muted);">{{ skill.description[:50] }}{% if skill.description|length > 50 %}…{% endif %}</span>{% endif %}
+                            </div>
+                        </div>
+                        <div class="item-actions">
+                            <button class="btn-icon edit" onclick="openEditSkill({{ skill.id }},'{{ skill.name }}','{{ skill.level }}','{{ skill.description }}')">
+                                <i class="bi bi-pencil-fill"></i>
+                            </button>
+                            <form id="ds-{{ skill.id }}" action="{{ url_for('delete_skill', sid=skill.id) }}" method="POST" style="display:inline;">
+                                <button type="button" class="btn-icon delete" onclick="confirmDelete('ds-{{ skill.id }}','{{ skill.name }}')">
+                                    <i class="bi bi-trash3-fill"></i>
+                                </button>
+                            </form>
+                        </div>
+                    </div>
+                    {% endfor %}
+                    {% else %}
+                    <div class="empty-state py-3">
+                        <span class="empty-icon" style="font-size:2rem;">🎓</span>
+                        <h4>Add your cooking skills</h4>
+                    </div>
+                    {% endif %}
+                </div>
+            </div>
+
+            <!-- ── Equipment / Technologies ── -->
+            <div class="dash-card" id="my-equipment">
+                <div class="dash-card-header">
+                    <h3><i class="bi bi-tools" style="color:var(--gold);"></i> Kitchen Equipment</h3>
+                    <button onclick="openModal('addTechModal')" class="btn-gold btn-sm">
+                        <i class="bi bi-plus-lg"></i> Add Equipment
+                    </button>
+                </div>
+                <div class="dash-card-body">
+                    {% if technologies %}
+                    <div style="display:flex;flex-wrap:wrap;gap:0;padding:4px 0;">
+                        {% for tech in technologies %}
+                        <div class="tech-tag" style="position:relative;padding-right:32px;margin:4px;">
+                            {{ tech.icon }} {{ tech.name }}
+                            <span style="position:absolute;right:6px;top:50%;transform:translateY(-50%);display:flex;gap:3px;">
+                                <button style="background:none;border:none;cursor:pointer;padding:2px;color:var(--gold);font-size:0.75rem;opacity:0.5;transition:opacity 0.2s;" onmouseover="this.style.opacity=1" onmouseout="this.style.opacity=0.5"
+                                        onclick="openEditTech({{ tech.id }},'{{ tech.name }}','{{ tech.category }}','{{ tech.description }}','{{ tech.icon }}')">
+                                    <i class="bi bi-pencil"></i>
+                                </button>
+                                <form id="dt-{{ tech.id }}" action="{{ url_for('delete_technology', tid=tech.id) }}" method="POST" style="display:inline;">
+                                    <button type="button" style="background:none;border:none;cursor:pointer;padding:2px;color:#e74c3c;font-size:0.75rem;opacity:0.5;transition:opacity 0.2s;" onmouseover="this.style.opacity=1" onmouseout="this.style.opacity=0.5"
+                                            onclick="confirmDelete('dt-{{ tech.id }}','{{ tech.name }}')">
+                                        <i class="bi bi-x"></i>
+                                    </button>
+                                </form>
+                            </span>
+                        </div>
+                        {% endfor %}
+                    </div>
+                    {% else %}
+                    <div class="empty-state py-3">
+                        <span class="empty-icon" style="font-size:2rem;">🔧</span>
+                        <h4>Add your kitchen equipment</h4>
+                    </div>
+                    {% endif %}
+                </div>
+            </div>
+
+        </div><!-- end dashboard-content -->
+    </div><!-- end dashboard-layout -->
+</div>
+
+
+<!-- ══ MODAL: Add Skill ══ -->
+<div class="modal-overlay" id="addSkillModal">
+    <div class="modal-box">
+        <div class="modal-header">
+            <h4>🎓 Add Cooking Skill</h4>
+            <button class="modal-close" onclick="closeModal('addSkillModal')">×</button>
+        </div>
+        <form method="POST" action="{{ url_for('add_skill') }}">
+            <div class="modal-body">
+                <div class="form-group">
+                    <label class="form-label">Skill Name *</label>
+                    <input type="text" class="form-control" name="skill_name" placeholder="e.g. Bread Baking" required>
+                </div>
+                <div class="form-group">
+                    <label class="form-label">Level</label>
+                    <select class="form-select form-control" name="skill_level">
+                        {% for lvl in skill_levels %}
+                        <option value="{{ lvl }}">{{ lvl }}</option>
+                        {% endfor %}
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label class="form-label">Description</label>
+                    <textarea class="form-control form-textarea" name="skill_description" rows="2" placeholder="Optional description"></textarea>
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn-modal-cancel" onclick="closeModal('addSkillModal')">Cancel</button>
+                <button type="submit" class="btn-gold">Add Skill</button>
+            </div>
+        </form>
+    </div>
+</div>
+
+<!-- ══ MODAL: Edit Skill ══ -->
+<div class="modal-overlay" id="editSkillModal">
+    <div class="modal-box">
+        <div class="modal-header">
+            <h4>✏️ Edit Skill</h4>
+            <button class="modal-close" onclick="closeModal('editSkillModal')">×</button>
+        </div>
+        <form method="POST" id="editSkillForm">
+            <div class="modal-body">
+                <div class="form-group">
+                    <label class="form-label">Skill Name *</label>
+                    <input type="text" class="form-control" name="skill_name" id="editSkillName" required>
+                </div>
+                <div class="form-group">
+                    <label class="form-label">Level</label>
+                    <select class="form-select form-control" name="skill_level" id="editSkillLevel">
+                        {% for lvl in skill_levels %}
+                        <option value="{{ lvl }}">{{ lvl }}</option>
+                        {% endfor %}
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label class="form-label">Description</label>
+                    <textarea class="form-control form-textarea" name="skill_description" id="editSkillDesc" rows="2"></textarea>
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn-modal-cancel" onclick="closeModal('editSkillModal')">Cancel</button>
+                <button type="submit" class="btn-gold">Save Changes</button>
+            </div>
+        </form>
+    </div>
+</div>
+
+<!-- ══ MODAL: Add Technology ══ -->
+<div class="modal-overlay" id="addTechModal">
+    <div class="modal-box">
+        <div class="modal-header">
+            <h4>🔧 Add Kitchen Equipment</h4>
+            <button class="modal-close" onclick="closeModal('addTechModal')">×</button>
+        </div>
+        <form method="POST" action="{{ url_for('add_technology') }}">
+            <div class="modal-body">
+                <div style="display:grid;grid-template-columns:1fr 80px;gap:12px;">
+                    <div class="form-group" style="margin:0;">
+                        <label class="form-label">Equipment Name *</label>
+                        <input type="text" class="form-control" name="tech_name" placeholder="e.g. Air Fryer" required>
+                    </div>
+                    <div class="form-group" style="margin:0;">
+                        <label class="form-label">Icon</label>
+                        <input type="text" class="form-control" name="tech_icon" value="🍳" maxlength="5" style="text-align:center;font-size:1.3rem;">
+                    </div>
+                </div>
+                <div class="form-group mt-3">
+                    <label class="form-label">Category</label>
+                    <select class="form-select form-control" name="tech_category">
+                        {% for cat in tech_categories %}
+                        <option value="{{ cat }}">{{ cat }}</option>
+                        {% endfor %}
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label class="form-label">Description</label>
+                    <textarea class="form-control form-textarea" name="tech_description" rows="2" placeholder="How you use it..."></textarea>
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn-modal-cancel" onclick="closeModal('addTechModal')">Cancel</button>
+                <button type="submit" class="btn-gold">Add Equipment</button>
+            </div>
+        </form>
+    </div>
+</div>
+
+<!-- ══ MODAL: Edit Technology ══ -->
+<div class="modal-overlay" id="editTechModal">
+    <div class="modal-box">
+        <div class="modal-header">
+            <h4>✏️ Edit Equipment</h4>
+            <button class="modal-close" onclick="closeModal('editTechModal')">×</button>
+        </div>
+        <form method="POST" id="editTechForm">
+            <div class="modal-body">
+                <div style="display:grid;grid-template-columns:1fr 80px;gap:12px;">
+                    <div class="form-group" style="margin:0;">
+                        <label class="form-label">Equipment Name *</label>
+                        <input type="text" class="form-control" name="tech_name" id="editTechName" required>
+                    </div>
+                    <div class="form-group" style="margin:0;">
+                        <label class="form-label">Icon</label>
+                        <input type="text" class="form-control" name="tech_icon" id="editTechIcon" maxlength="5" style="text-align:center;font-size:1.3rem;">
+                    </div>
+                </div>
+                <div class="form-group mt-3">
+                    <label class="form-label">Category</label>
+                    <select class="form-select form-control" name="tech_category" id="editTechCategory">
+                        {% for cat in tech_categories %}
+                        <option value="{{ cat }}">{{ cat }}</option>
+                        {% endfor %}
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label class="form-label">Description</label>
+                    <textarea class="form-control form-textarea" name="tech_description" id="editTechDesc" rows="2"></textarea>
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn-modal-cancel" onclick="closeModal('editTechModal')">Cancel</button>
+                <button type="submit" class="btn-gold">Save Changes</button>
+            </div>
+        </form>
+    </div>
+</div>
+
+{% endblock %}

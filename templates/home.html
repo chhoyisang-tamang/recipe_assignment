@@ -1,0 +1,210 @@
+{% extends "base.html" %}
+{% block title %}Home{% endblock %}
+
+{% block content %}
+
+<!-- ══════════════════════════════════════════════════════
+     HERO
+     ══════════════════════════════════════════════════════ -->
+<section class="hero">
+    <div class="hero-bg"></div>
+    <div class="hero-content">
+        <span class="hero-tag">✦ Welcome to FlavourShare</span>
+        <h1 class="hero-title">
+            Recipes Made<br>
+            with <em>Love</em>
+        </h1>
+        <p class="hero-sub">
+            Discover thousands of hand-crafted recipes from home chefs around the world.
+            Cook something extraordinary tonight.
+        </p>
+        <div class="hero-actions">
+            <a href="{{ url_for('explore') }}" class="btn-primary">
+                <i class="bi bi-compass-fill"></i> Explore Recipes
+            </a>
+            {% if not current_user %}
+            <a href="{{ url_for('register') }}" class="btn-outline">
+                <i class="bi bi-person-plus-fill"></i> Join Free
+            </a>
+            {% else %}
+            <a href="{{ url_for('add_recipe') }}" class="btn-outline">
+                <i class="bi bi-plus-circle-fill"></i> Share a Recipe
+            </a>
+            {% endif %}
+        </div>
+    </div>
+    <div class="hero-scroll">
+        <span>Scroll</span>
+        <div class="scroll-line"></div>
+    </div>
+</section>
+
+<!-- ══════════════════════════════════════════════════════
+     STATS STRIP
+     ══════════════════════════════════════════════════════ -->
+<div class="stats-strip">
+    <div class="container">
+        <div class="row g-4">
+            {% for num, label in [
+                (total_recipes, 'Recipes Shared'),
+                (total_users,   'Home Chefs'),
+                ('10+',         'Categories'),
+                ('100%',        'Free Forever')
+            ] %}
+            <div class="col-6 col-md-3">
+                <div class="stat-item">
+                    <span class="stat-number">{{ num }}</span>
+                    <span class="stat-label">{{ label }}</span>
+                </div>
+            </div>
+            {% endfor %}
+        </div>
+    </div>
+</div>
+
+<!-- ══════════════════════════════════════════════════════
+     FEATURED RECIPES
+     ══════════════════════════════════════════════════════ -->
+<section class="section-cream section-pad">
+    <div class="container">
+        <div class="section-header fade-up">
+            <span class="overline">✦ Community Picks</span>
+            <h2>Featured <span>Recipes</span></h2>
+            <hr style="border:none;border-top:1px solid rgba(212,168,75,0.3);width:60px;margin:18px auto;">
+            <p>Hand-picked from our community of passionate home cooks</p>
+        </div>
+
+        {% if featured_recipes %}
+        <div class="recipe-grid">
+            {% for recipe in featured_recipes %}
+            {% set emojis = {'Breakfast':'🥞','Lunch':'🥗','Dinner':'🍝','Desserts':'🍰','Snacks':'🍿','Beverages':'☕','Soups':'🍲','Salads':'🥗','Appetizers':'🥙','Other':'🍽️'} %}
+            <div class="recipe-card fade-up recipe-card-wrapper" style="animation-delay:{{ loop.index0 * 0.08 }}s">
+                <div class="recipe-card-img">
+                    {% if recipe.image_url %}
+                    <img src="{{ recipe.image_url }}" alt="{{ recipe.title }}" loading="lazy"
+                         onerror="this.style.display='none'">
+                    {% endif %}
+                    <span style="position:absolute;">{{ emojis.get(recipe.category,'🍽️') }}</span>
+                    <div class="recipe-card-category">{{ recipe.category }}</div>
+                    <div class="recipe-card-difficulty diff-{{ recipe.difficulty }}">{{ recipe.difficulty }}</div>
+                </div>
+                <div class="recipe-card-body">
+                    <h3 class="recipe-card-title">{{ recipe.title }}</h3>
+                    <p class="recipe-card-desc">{{ recipe.description }}</p>
+                    <div class="recipe-meta-row">
+                        <span class="recipe-meta-item"><i class="bi bi-clock"></i> {{ recipe.prep_time + recipe.cook_time }} min</span>
+                        <span class="recipe-meta-item"><i class="bi bi-people-fill"></i> {{ recipe.servings }} servings</span>
+                        <span class="recipe-meta-item"><i class="bi bi-calendar3"></i> {{ recipe.created_at.strftime('%b %Y') }}</span>
+                    </div>
+                    <div class="recipe-card-footer">
+                        <a href="{{ url_for('public_profile', uid=recipe.author.id) }}" class="chef-mini">
+                            <span class="chef-mini-avatar">{{ recipe.author.username[0].upper() }}</span>
+                            {{ recipe.author.username }}
+                        </a>
+                        <a href="{{ url_for('view_recipe', rid=recipe.id) }}" class="btn-view-recipe">
+                            View →
+                        </a>
+                    </div>
+                </div>
+            </div>
+            {% endfor %}
+        </div>
+
+        <div class="text-center mt-5 fade-up">
+            <a href="{{ url_for('explore') }}" class="btn-primary">
+                <i class="bi bi-grid-3x3-gap-fill"></i> Browse All Recipes
+            </a>
+        </div>
+        {% else %}
+        <div class="empty-state">
+            <span class="empty-icon">🍽️</span>
+            <h4>No recipes yet — be the first to share one!</h4>
+            {% if current_user %}
+            <a href="{{ url_for('add_recipe') }}" class="btn-primary mt-4">Add First Recipe</a>
+            {% else %}
+            <a href="{{ url_for('register') }}" class="btn-primary mt-4">Join & Share</a>
+            {% endif %}
+        </div>
+        {% endif %}
+    </div>
+</section>
+
+<!-- ══════════════════════════════════════════════════════
+     SPLIT PROMO (TheGrill style)
+     ══════════════════════════════════════════════════════ -->
+<div class="split-promo">
+    <div class="split-panel">
+        <div class="split-panel-bg" style="background-image:url('{{ url_for('static', filename='images/bg/bg5.jpg') }}');"></div>
+        <div class="split-panel-content">
+            <h3>Discover <span style="color:var(--crimson)">New</span> Flavours</h3>
+            <p>From spicy Thai curries to delicate French pastries, explore cuisines from every corner of the globe.</p>
+            <a href="{{ url_for('explore') }}" class="btn-outline-white">Explore Recipes</a>
+        </div>
+    </div>
+    <div class="split-panel">
+        <div class="split-panel-bg" style="background-image:url('{{ url_for('static', filename='images/bg/bg10.jpg') }}');"></div>
+        <div class="split-panel-content" style="text-align:right;">
+            <h3>Share Your <span style="color:var(--gold)">Story</span></h3>
+            <p>Every great dish has a story. Share your recipes, your techniques, and the memories behind them.</p>
+            {% if current_user %}
+            <a href="{{ url_for('add_recipe') }}" class="btn-gold">Share a Recipe</a>
+            {% else %}
+            <a href="{{ url_for('register') }}" class="btn-gold">Join Today</a>
+            {% endif %}
+        </div>
+    </div>
+</div>
+
+<!-- ══════════════════════════════════════════════════════
+     HOW IT WORKS
+     ══════════════════════════════════════════════════════ -->
+<section class="section-white section-pad">
+    <div class="container">
+        <div class="section-header fade-up">
+            <span class="overline">✦ Simple as 1-2-3</span>
+            <h2>How It <span>Works</span></h2>
+        </div>
+        <div class="row g-4">
+            {% for num, icon, title, desc in [
+                ('1','📝','Create Account','Sign up free in under 30 seconds. No credit card, no nonsense.'),
+                ('2','🍳','Share Recipes','Upload your favourite recipes with photos, ingredients, and step-by-step instructions.'),
+                ('3','🌍','Inspire Others','Your recipes get discovered by thousands of home cooks looking for their next favourite dish.')
+            ] %}
+            <div class="col-md-4">
+                <div class="step-card fade-up">
+                    <span class="step-icon">{{ icon }}</span>
+                    <div class="step-num">{{ num }}</div>
+                    <h4>{{ title }}</h4>
+                    <p>{{ desc }}</p>
+                </div>
+            </div>
+            {% endfor %}
+        </div>
+    </div>
+</section>
+
+<!-- ══════════════════════════════════════════════════════
+     PARALLAX CTA (TheGrill-style dark parallax)
+     ══════════════════════════════════════════════════════ -->
+{% if not current_user %}
+<section class="parallax-section" style="background-image:url('{{ url_for('static', filename='images/bg/bg4.jpg') }}');">
+    <div class="parallax-overlay"></div>
+    <div class="parallax-content section-pad text-center">
+        <span class="hero-tag" style="display:inline-block;margin-bottom:24px;">✦ Join the Community</span>
+        <h2 style="font-size:clamp(2rem,5vw,4rem);color:white;margin-bottom:20px;">
+            Ready to Share<br>Your Recipes?
+        </h2>
+        <p style="color:rgba(255,255,255,0.6);max-width:480px;margin:0 auto 36px;font-size:1rem;line-height:1.8;">
+            Join thousands of home chefs already sharing their culinary creations on FlavourShare.
+        </p>
+        <div class="d-flex gap-3 justify-content-center flex-wrap">
+            <a href="{{ url_for('register') }}" class="btn-primary">
+                <i class="bi bi-person-plus-fill"></i> Create Free Account
+            </a>
+            <a href="{{ url_for('explore') }}" class="btn-outline">Browse Recipes</a>
+        </div>
+    </div>
+</section>
+{% endif %}
+
+{% endblock %}
